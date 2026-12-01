@@ -1,192 +1,108 @@
-# Magpie-Rhino
+# Magpie-Rhino 1.0.0
 
-The local 0.4.2 candidate includes a private offline IFC runtime, lightweight OpenBIM tools and verified two-storey layout workflows.
-It retains editable exact curves, NURBS-compatible surfaces and native solids.
-Magpie appears directly in Rhino's native AI agent menu.
+**Magpie-Rhino is the official Magpie Marketplace bridge to [MikiRhino](https://github.com/mikidaren/MikiRhino), supporting Rhino 8.20+ and Rhino 9.**
 
-**Public binary availability:** the latest published Release is 0.3.4. The 0.4.2
-source in this branch is under development; its full offline IFC binary is not yet
-published while third-party source and redistribution details are reviewed.
-The 0.3.4 download does not contain OpenBIM and offline IFC features.
+The package connects Magpie models and custom route groups to MikiRhino and exposes MikiRhino's native MCP tools to standard MCP clients. MikiRhino owns geometry, document binding, approvals and Undo transactions. Version 1.0.0 replaces the former bundled Rhino plugin, RhinoAI integration, Agent loop, OpenBIM copy and IFC runtime with a small, dependency-free Node.js adapter.
 
-![Magpie in the native Rhino AI agent menu](docs/native-ai-menu.png)
+**Magpie-Rhino 是 [MikiRhino](https://github.com/mikidaren/MikiRhino) 的官方 Magpie 插件市场桥接包，支持 Rhino 8.20+ 与 Rhino 9。**
 
-A **Magpie** architectural modeling workspace for **Rhino 9 on Windows**, using your local
-Magpie gateway, model groups and routing strategies.
+本包将 Magpie 模型和自定义路由组连接到 MikiRhino，并向标准 MCP 客户端提供 MikiRhino 的原生工具。几何操作、文档绑定、审批和撤销事务均由 MikiRhino 负责。1.0.0 已移除原有 Rhino 插件、RhinoAI 适配、内置 Agent 循环、OpenBIM 副本与 IFC 运行时。
 
-```text
-Rhino Magpie panel → selected Magpie model / group → tool calls → Rhino MCP → native geometry
+## Install / 安装
+
+1. **Install MikiRhino in Rhino.** Open Rhino `PackageManager`, search for `miki-rhino`, install it and restart Rhino. Alternatively, install the appropriate `.yak` from [MikiRhino Releases](https://github.com/mikidaren/MikiRhino/releases). Open a `.3dm` document and the `MikiRhino` panel.
+
+   **先安装 MikiRhino。** 在 Rhino 的 `PackageManager` 中搜索并安装 `miki-rhino`，然后重启 Rhino；也可从上述 Releases 安装对应的 `.yak`。打开一个 `.3dm` 文档与 `MikiRhino` 面板。
+
+2. **Install Magpie-Rhino from the Magpie plugin marketplace**, or run the following from this repository. On Magpie's Agents page, connect a model or custom route group. The selected ID is kept exactly, including `provider/model/x`, `group/smart-split` and `auto/balanced`.
+
+   **再从 Magpie 插件市场安装 Magpie-Rhino**，或在本仓库运行以下命令。在 Magpie Agents 页面连接模型或自定义路由组；带斜杠的 ID 将完整保留。
+
+```sh
+magpie plugin add ./Magpie-Rhino
 ```
 
-The full local build includes a [two-storey workflow](docs/architectural-loop.md) for confirming the brief, reviewing candidates, applying native geometry, and verifying the current revision.
+The Marketplace identity remains `@magpie-community/agent-rhino9-ai` / `rhino9-ai`, so existing Marketplace records retain their identity. The name is historical; the native plugin supports both Rhino 8.20+ and Rhino 9. Open the MikiRhino panel to use the configured model connection. The old `RhinoAI` panel and `_MCPStart` command are no longer needed.
 
-The panel supports separate conversations per document, model and group selection,
-tool approvals, cancellation, and viewport image feedback. Magpie owns model
-routing and provider accounts. Rhino's installed AI plugin supplies the MCP tools.
+市场包名和 Agent ID 继续使用 `@magpie-community/agent-rhino9-ai` / `rhino9-ai`，保持已有安装记录的身份连续性。名称中的“9”是历史标识；原生插件支持 Rhino 8.20+ 与 Rhino 9。模型连接配置完成后打开 MikiRhino 面板使用，无需旧版 `RhinoAI` 或 `_MCPStart`。
 
-The architectural workspace adds live streaming, a task plan with acceptance
-conditions, drawing references, scale grounding, repair attempts and human review.
-Architectural mode is enabled initially; direct editing remains available in settings.
+## Connect MCP tools / 接入 MCP 工具
 
-The agent starts with profile curves, builds exact surfaces, and forms Extrusion
-or closed Brep solids for volumetric parts. Native lines, arcs, planes and
-revolved surfaces retain their exact representation. Useful construction curves
-follow the requested output scope. Explicit Mesh/SubD requests remain supported.
-Each request supplies current geometry-type counts and absolute tolerance in
-metres. Verification focuses on the active stage and the edited parts.
+MikiRhino provides 70 native MCP tools; `tools/list` from the running version is the authoritative inventory. MCP is opt-in: run `MikiRhinoMcpStart` in Rhino, or enable **Auto-start MCP bridge** in MikiRhino Settings. The bridge binds to the active document.
 
-## 简易 OpenBIM：方案与深化
+MikiRhino 提供 70 个原生 MCP 工具，当前安装版本的实际工具清单以 `tools/list` 为准。请在 Rhino 运行 `MikiRhinoMcpStart`，或在 MikiRhino 设置中启用**自动启动 MCP 桥接**。桥接会绑定当前活动文档。
 
-这一版本把可复用建模工具接入了面板，不只是增加提示词。项目记录楼层标高和高度、
-轴网与空间分区、墙线和厚度、门窗位置及简单类型、楼板洞口、直跑楼梯。
-不要求材料层、墙窗节点、连接构造或施工详图参数；门窗深度可省略，内部默认 0.12 m。
-Rhino 中仍然是精确曲线和 Brep 实体；同型门窗使用真实共享 Block。
+Node.js **20 or newer** is required for the adapter. Test the connection without modifying geometry:
 
-四个本地工具负责查询参数、应用小补丁、读回检查和 IFC 导出：
-`openbim_catalog`、`openbim_apply`、`openbim_inspect`、`openbim_export_ifc`。
-例如改窗宽只需要 `{"types":[{"id":"WIN-A","width":1.5}]}`，
-不必重新生成或反复传送建模脚本。窗口实例、共享定义和相关墙洞一起更新。
-补丁携带当前版本，不能用旧版本覆盖新项目；手动几何修改会被检测，
-手动图层、颜色、名称、分组和自定义属性保留。
+桥接程序需要 **Node.js 20 或更高版本**。以下命令只执行握手、枚举工具并关闭会话，不修改几何：
 
-工具源位于 [Miki-GrasshopperWarehouse](https://github.com/mikidaren/Miki-GrasshopperWarehouse)。
-当前产品使用 `vendor/openbim/snapshot.json` 记录的固定源码及 SHA256，运行中不下载代码。
-这是原生参数化内核，不是完整的可视化 `.gh` 定义库或 Revit 替代品。
-当前支持直墙、矩形门窗、直跑概念楼梯；曲墙、异形窗和施工级 BIM 尚未覆盖。
-首版限制为估算 5,000 个生成部分，防止超大输入卡住 Rhino。
-
-### 内置离线 IFC
-
-完整 0.4.2 包自带私有 CPython 3.12.13、IfcOpenShell 0.9.0.post1 和固定依赖。
-用户无需安装 Python、运行 pip 或配置路径。解释器不加载进 Rhino，而是在独立后台进程中执行。
-插件只解析自身 `openbim/runtime`，不会回退到系统 Python、开发环境或旧连接配置。
-启动使用隔离模式，禁止用户模块路径、site 初始化和字节码写入，不继承模型服务的环境凭据。
-
-在面板设置中选择 **导出 IFC**，即可直接选择目标文件并读回验证，不调用模型、消耗模型 tokens
-或要求 Magpie 网关可用。仍可让 AI 调用同一个本地导出工具。
-IFC 导出与核对可离线执行；云模型对话仍需要相应网络与服务。
-
-内置组件及导出脚本有文件清单与 SHA256 检查；缺失或损坏会提示重新安装完整包，
-不会临时下载依赖或让用户手动修环境。导出不会覆盖已有文件。
-它会重新读取 IFC4，核对实际几何体积、尺寸、楼层、共享类型和洞口关联，
-不以“文件存在”代替验证。IFC 不保证 Revit 族或 Grasshopper 参数历史往返。
-`.3dm` 内保存原生几何、共享 Block 及简易项目源状态。
-
-当前完整包仅供本机验证：捆绑的原生组件涉及 CGAL 等多种许可证，
-`openbim/runtime/licenses/PUBLIC-RELEASE-GATE.md` 明确列出未闭环项。
-材料收集不等于法律合规审定，公开二进制上传与 Release 在审阅完成前被构建流程阻止。
-此限制不冒充 Python 安装问题，也不会把开发环境路径写成用户配置。
-
-开发构建见 `docs/superpowers/specs/2026-11-10-offline-ifc-runtime-design.md`。
-构建期源码证据与依赖下载需要显式选项，最终用户运行时不下载代码或依赖。
-
-## 安装和使用
-
-1. 下载 Release 中的 `Magpie-Rhino-win-x64.zip` 并完整解压。
-2. 安装其中的 `.yak` 包，或运行 `install-panel.ps1`。然后重启 Rhino 9。
-   插件会在启动时自动创建检测目录，不改写已有模型和连接配置。
-3. 在 Magpie 安装配套连接插件。市场审核期间可使用本机路径安装
-   `magpie plugin add "完整路径/Magpie-Rhino"`。
-4. 在 Magpie 的 Agent 页连接 **Magpie-Rhino**，选择模型、自定义组或策略。
-5. 正常打开 Rhino 的 **AI 面板**，在代理菜单选择 **Magpie**，无需输入命令。
-   `MagpieStandalone` 提供独立面板入口。
-6. 输入建模要求，点击发送。`Enter` 发送，`Shift+Enter` 换行。默认会在执行修改前显示工具参数供确认。
-
-面板默认选择 **跟随 Magpie 当前模型 / 自定义组**，每次发送重新读取连接配置。
-点击刷新模型可读取 Magpie 的完整模型及组列表，也可在面板内临时选择。
-列表会在面板启动时自动加载，打开下拉框时按需更新；下拉框底部显示路由组数量，
-并提供刷新及失败重试提示。
-自定义组和 `auto/...` 策略的 ID 原样传给 Magpie，路由由 Magpie 执行。
-
-可开启 **YOLO 自动执行**，免逐次工具确认。选择会跨新对话、文档和 Rhino 重启保留，
-底部显示当前为 YOLO 或逐次确认；可随时在设置中切回逐次确认。
-设计提问和假设尺度的确认保持独立。
-停止后会等待已发出的 Rhino 操作返回，
-再结束本轮，继续之前请检查模型。切换或关闭文档会停止当前回合。
-每轮修改由 Rhino 撤销记录包围，可使用 `Ctrl+Z`。
-刷新模型会保留当前选择，刷新期间也可点击停止。提问窗口支持单选、多选和补充说明。
-
-## Requirements
-
-- Windows x64, Rhino 9 with its built-in RhinoAI plugin enabled, and Magpie.
-- A Magpie model or routing group with tool-call support.
-- A local HTTP Magpie gateway. The connection file must contain a gateway root
-  URL without `/v1`.
-
-The native AI compatibility adapter retains RhinoAI's original WebView and adds
-**Magpie** to its agent menu automatically. Magpie hosts this workspace inside
-the AI panel; returning to native mode restores its original interface and agents.
-The adapter changes the live UI through Eto controls and a bounded page extension.
-It does not replace RhinoAI files or add a formal backend runner to its internal
-registry. It only attaches to the known `Rhino.AI.UI.AIPanel` WebView shape and
-keeps hosts per document. Rhino updates require a compatibility check.
-
-If that UI shape is unavailable, the `Magpie` command falls back to the separate
-panel. `MagpieStandalone` opens that panel explicitly. The modeling agent runs
-directly against Magpie in either host.
-
-The earlier v0.1 launcher remains under `src/RhinoMagpie` as a legacy component.
-Use the current panel package for the direct integration described here.
-
-## Configuration and document scope
-
-The product display name is **Magpie-Rhino**, including its marketplace listing,
-Magpie Agent entry, Rhino plugin title and release archive. Technical IDs
-`rhino9-ai` and `rhino-magpie` remain stable for existing settings and Yak upgrades.
-The named `Magpie-Rhino` folder avoids a generic `plugin` label for local installs.
-
-The Magpie descriptor manages only `model`, `baseUrl` and `apiKey` in
-`~/.config/rhino9-magpie/settings.json`. Disconnect in Magpie restores those keys.
-The file contains a local gateway credential. Keep it private.
-
-The panel reuses the MCP endpoint belonging to the active document. Listener
-lookup uses a read-only reflection call to the installed RhinoAI host because
-that version exposes no public per-document port API. When unavailable, the
-panel starts a document listener using Rhino's `MCPStart` command.
-That listener remains available until the document or Rhino session closes.
-Other processes on the same computer can use it to run Rhino tools and scripts.
-
-Tool results and conversations stay in memory until the panel closes. Prompts,
-relevant model state and viewport images requested by the agent pass through
-Magpie to the selected provider. Model compatibility and modeling quality vary.
-Inspect created geometry and review any script or file-write approval.
-
-Execution-mode preferences are stored separately in
-`~/.config/rhino9-magpie/panel-preferences.json`. This file contains no gateway
-credential, and disconnecting the Magpie connection does not reset the preference.
-Fresh profiles default to tool confirmation; enabling YOLO remembers that choice.
-
-## Build and checks
-
-```powershell
-node --test tests/agent.test.mjs
-dotnet run --project tests/Core.Tests -c Release
-dotnet run --project tests/Agent.Tests -c Release
-dotnet run --project tests/Workflow.Tests -c Release
-dotnet build src/RhinoMagpie.Plugin -c Release
-./scripts/build-panel.ps1 -YakPath "E:/WORK/Rhino9/System/Yak.exe"
+```sh
+node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor
+node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor --zh --json
 ```
 
-Streaming-detail browser regressions run with Playwright 1.60.0:
-`node --test tests/browser/panel-scroll.test.mjs`. Set `PANEL_SCROLL_PLAYWRIGHT`
-to an existing Playwright package directory, or install that pinned package and
-its Chromium browser. CI runs these checks before packaging.
+To make the `miki-rhino-mcp` command available on your PATH, install the local package with `npm install --global ./Magpie-Rhino`. Then run `miki-rhino-mcp --doctor` or `miki-rhino-mcp --doctor --zh`. For an MCP client, use either the installed command with no arguments or Node with the absolute path to the proxy:
 
-The Yak builder can also be downloaded from the official McNeel CLI download
-page. CI uses the pinned Windows x64 Yak 0.19.1 builder and produces the `.yak`,
-installer ZIP and SHA-256 checksums. GitHub tags publish release artifacts.
+如需直接使用 `miki-rhino-mcp` 命令，可执行 `npm install --global ./Magpie-Rhino` 安装本地包。标准 MCP 客户端可启动该命令，或使用 Node 加代理脚本的绝对路径：
 
-## Distribution
+```json
+{
+  "mcpServers": {
+    "miki-rhino": {
+      "command": "node",
+      "args": ["C:/path/to/Magpie-Rhino/Magpie-Rhino/mcp-stdio-proxy.mjs"]
+    }
+  }
+}
+```
 
-Magpie marketplace submission is tracked in `magpie-community/plugins#868`.
-Rhino PackageManager/Yak and Food4Rhino are separate distribution channels.
-Their actual submission state is recorded in `docs/validation.md`.
+Adjust the absolute path to your checkout. Clients with a different configuration format should use the same command and arguments. Standard output carries newline-delimited JSON-RPC only; diagnostics go to standard error.
 
-MIT. Unofficial community integration by mikidaren.
+请将路径改为实际位置。采用其他配置格式的客户端使用相同的命令和参数即可。默认运行时，标准输出仅传输逐行 JSON-RPC，诊断日志写入标准错误。
 
-## Workflow references
+## Diagnosis / 故障自检
 
-The design draws on the user's architectural workflow requirements and Reer's
-public product/tool documentation. `reer-ide/rhino_mcp` has an MIT license; its
-remote-service repository declares proprietary terms. This workspace's UI and
-agent control are our implementation, with no proprietary Reer code included.
+`--doctor [--en|--zh] [--json]` checks descriptor permissions, process liveness, the full MCP handshake and every tool-list page, then sends authenticated DELETE to close its session. A successful summary includes Rhino version, document name and tool count.
+
+`--doctor [--en|--zh] [--json]` 会检查发现文件权限和进程状态，完成 MCP 握手并读取全部工具列表，随后发送带认证的 DELETE 关闭会话。成功结果包含 Rhino 版本、文档名和工具总数。
+
+| Code / 错误码 | Next step / 修复操作 |
+| --- | --- |
+| `MIKIRHINO_NOT_INSTALLED` | Install `miki-rhino` through PackageManager or Releases, then restart Rhino. / 安装 MikiRhino 并重启 Rhino。 |
+| `RHINO_NOT_RUNNING_OR_NO_DOCUMENT` | Launch Rhino 8.20+ or Rhino 9 and open a `.3dm` document. / 启动受支持的 Rhino 并打开文档。 |
+| `BRIDGE_NOT_STARTED` | Run `MikiRhinoMcpStart` or enable auto-start in MikiRhino Settings. / 启动桥接或在设置中开启自动启动。 |
+| `BRIDGE_SECURITY_OR_HANDSHAKE_ERROR` | Stop and restart the MikiRhino MCP bridge in Rhino, then run doctor again. / 在 Rhino 中停止并重启 MCP 桥接，再次自检。 |
+
+A missing discovery directory indicates that no MikiRhino configuration was found; it is not an installed-package registry. An existing directory without a live descriptor gives the bridge-start action. A stale PID or a descriptor with no active document gives the launch/open-document action.
+
+未发现配置目录时，自检提示安装；已有目录但没有活动发现文件时，提示启动桥接；PID 已过期或发现信息表明没有活动文档时，提示启动 Rhino 并打开文档。配置目录只用于发现连接，不作为系统安装注册表。
+
+## Security and reconnects / 安全与重连
+
+- **Current-account discovery.** Windows reads `%APPDATA%\MikiRhino\mcp-bridge.json`; Unix reads `~/.config/miki-rhino/mcp-bridge.json`. Every path component is checked for links; Windows also checks reparse points and the protected ACL. Unix requires the current owner and no group/other permissions. Files over 64 KiB, duplicate/unknown fields and invalid endpoints are rejected.
+- **Local transport.** MCP requests use direct HTTP to the literal loopback endpoints allowed by the [MikiRhino bridge contract](https://github.com/mikidaren/MikiRhino/blob/main/docs/architecture/MAGPIE-BRIDGE.md), with no ambient proxy, redirects or cookies. Tokens stay in native memory and the Authorization header. Error, JSON, doctor and Stdio output are redacted.
+- **Document-aware recovery.** Read operations may rediscover and reconnect once. A failed `tools/call` is never automatically replayed. Check the active document and the actual outcome before explicitly retrying; a lost response does not establish whether a write committed.
+- **Native approval.** Requests go through MikiRhino's `SafetyGate` and Undo transactions. The adapter does not grant extra permissions or execute geometry itself. Cancellation is an MCP notification; it does not undo earlier committed changes.
+
+桥接只读取当前账户的发现文件，并验证逐级路径、文件权限、完整 Schema 和环回端点。Windows 验证受保护的 ACL 与 Reparse Point，Unix 验证文件所有者及权限。传输直接连接本机，不使用代理、重定向或 Cookie；令牌仅保留在本机传输内存和认证请求头中。
+
+文档切换或桥接重启后，读取操作最多重连一次。修改型调用失败后不会自动重发；请先确认当前文档和已执行结果，再决定是否重试。所有修改仍由 MikiRhino 原生 `SafetyGate` 审批并使用原生撤销事务。取消请求不会撤销此前已提交的修改。修复权限问题时请在 Rhino 重启桥接，无需复制或粘贴 Bearer Token。
+
+## Development / 开发
+
+The published package has zero third-party runtime dependencies and zero install lifecycle hooks. It contains the Agent descriptor, one bridge module, one CLI, README, package metadata and MIT license.
+
+发布包无第三方运行时依赖，无安装生命周期钩子，仅包含 Agent、桥接模块、命令行代理、README、包元数据和 MIT 许可证。
+
+```sh
+node --test tests/*.test.mjs
+npm pack ./Magpie-Rhino --dry-run
+```
+
+GitHub Actions runs the cleanup, manifest, full Node test and exact pack-inventory checks on **Ubuntu and Windows with Node 22**. Windows runs the real ACL branch. Protocol tests use local mock servers; native Rhino 8/9 startup, document switching during approval and the live Magpie Gateway remain release smoke-test items. Unix discovery support describes the client library; available native Rhino distributions follow MikiRhino Releases.
+
+GitHub Actions 使用 Node 22 在 **Ubuntu 与 Windows** 运行目录清理、市场清单、全量 Node 测试和精确打包清单检查；Windows 执行真实 ACL 分支。自动化协议测试使用本机模拟服务。发布前还需在 Rhino 8/9 真机检查启动、审批期间切换文档，以及实际 Magpie Gateway 连接。Unix 发现路径是客户端契约，原生插件的可用平台以 MikiRhino Releases 为准。
+
+See the [package README](Magpie-Rhino/README.md) for library usage and advanced options. Licensed under [MIT](LICENSE).
+
+库调用与高级选项见[包内 README](Magpie-Rhino/README.md)。许可证：[MIT](LICENSE)。

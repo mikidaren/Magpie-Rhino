@@ -1,2 +1,3 @@
-vendor/openbim/** -text
-src/RhinoMagpie.Agent/Resources/*.py -text
+* text=auto eol=lf
+*.mjs text eol=lf
+*.js text eol=lf

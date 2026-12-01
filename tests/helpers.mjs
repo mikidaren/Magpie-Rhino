@@ -24,6 +24,8 @@ Set-Acl -LiteralPath $p -AclObject $acl
 
 export function windowsPowerShell(script, target) {
   const executable = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  // A PowerShell 7 -> Node -> Windows PowerShell launch otherwise inherits incompatible modules.
+  const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PSMODULEPATH'));
   // Emit only fixed stages and exception metadata, never raw PowerShell errors or paths.
   const diagnosticScript = String.raw`
 $ErrorActionPreference = 'Stop'
@@ -47,7 +49,7 @@ try {
 `;
   const result = spawnSync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', diagnosticScript], {
     encoding: 'utf8', windowsHide: true, timeout: 10_000,
-    env: { ...process.env, MIKI_TEST_DESCRIPTOR_PATH: target },
+    env: { ...environment, MIKI_TEST_DESCRIPTOR_PATH: target },
   });
   if (result.status !== 0 || result.error) {
     const diagnostic = result.stderr?.match(/MIKI_ACL_DIAGNOSTIC\|[a-z-]+\|[A-Za-z0-9_.]+\|-?\d+\|\d+\|[A-Za-z0-9_.,:-]+\|[A-Za-z0-9_.]+\|-?\d+/u)?.[0];

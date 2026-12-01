@@ -159,9 +159,12 @@ try {
 function privateWindowsFile(filename) {
   try {
     const executable = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    // PowerShell 7's inherited module path can break Windows PowerShell cmdlet autoloading
+    // when Node is the intermediate process. Let the child construct its own native paths.
+    const environment = Object.fromEntries(Object.entries(process.env).filter(([key]) => key.toUpperCase() !== 'PSMODULEPATH'));
     const result = spawnSync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', WINDOWS_ACL_SCRIPT], {
       encoding: 'utf8', timeout: 5_000, maxBuffer: 1_024, windowsHide: true,
-      env: { ...process.env, MIKI_BRIDGE_ACL_PATH: filename },
+      env: { ...environment, MIKI_BRIDGE_ACL_PATH: filename },
     });
     return !result.error && result.status === 0 && result.stdout.trim() === 'PRIVATE';
   } catch { return false; }

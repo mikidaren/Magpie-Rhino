@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { inspect } from 'node:util';
 import { discoverMikiRhinoBridge, diagnoseBridgeStatus, MikiBridgeError, redactBridgeSecrets } from '../Magpie-Rhino/miki-bridge.mjs';
@@ -118,6 +119,24 @@ test('real Windows protected current-user ACL succeeds and Everyone/inherited AC
     Set-Acl -LiteralPath $p -AclObject $a
   `, fixture.path);
   securityFailure(() => discoverMikiRhinoBridge(fixture.options));
+});
+
+test('real Windows ACL creation and discovery ignore inherited PowerShell module paths', { skip: process.platform !== 'win32' }, () => {
+  const originalModulePath = process.env.PSModulePath;
+  const emptyModuleDirectory = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'miki-empty-modules-'));
+  try {
+    for (const inheritedModulePath of [emptyModuleDirectory, '']) {
+      process.env.PSModulePath = inheritedModulePath;
+      const fixture = fixtureBridge();
+      try { assert.equal(discoverMikiRhinoBridge(fixture.options).product, 'MikiRhino'); }
+      finally { fixture.cleanup(); }
+      assert.equal(process.env.PSModulePath, inheritedModulePath, 'only the child environment is changed');
+    }
+  } finally {
+    if (originalModulePath === undefined) delete process.env.PSModulePath;
+    else process.env.PSModulePath = originalModulePath;
+    fs.rmSync(emptyModuleDirectory, { recursive: true, force: true });
+  }
 });
 
 test('stale PID has a distinct safe status; EPERM remains live', (t) => {

@@ -6,22 +6,55 @@ import { spawnSync } from 'node:child_process';
 const PRIVATE_ACL_SCRIPT = String.raw`
 $ErrorActionPreference = 'Stop'
 $p = $env:MIKI_TEST_DESCRIPTOR_PATH
+$mikiAclStage = 'identity'
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User
+$mikiAclStage = 'new-file-security'
 $acl = New-Object System.Security.AccessControl.FileSecurity
+$mikiAclStage = 'set-owner'
 $acl.SetOwner($sid)
+$mikiAclStage = 'protect-dacl'
 $acl.SetAccessRuleProtection($true, $false)
+$mikiAclStage = 'new-access-rule'
 $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', 'Allow')
+$mikiAclStage = 'add-access-rule'
 $acl.AddAccessRule($rule)
+$mikiAclStage = 'set-acl'
 Set-Acl -LiteralPath $p -AclObject $acl
 `;
 
 export function windowsPowerShell(script, target) {
   const executable = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-  const result = spawnSync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], {
+  // Emit only fixed stages and exception metadata, never raw PowerShell errors or paths.
+  const diagnosticScript = String.raw`
+$ErrorActionPreference = 'Stop'
+$mikiAclStage = 'test-script'
+try {
+` + script + String.raw`
+} catch {
+  $type = $_.Exception.GetType().FullName
+  $hresult = $_.Exception.HResult
+  $line = $_.InvocationInfo.ScriptLineNumber
+  $errorId = $_.FullyQualifiedErrorId
+  $innerType = 'none'
+  $innerHresult = 0
+  if ($null -ne $_.Exception.InnerException) {
+    $innerType = $_.Exception.InnerException.GetType().FullName
+    $innerHresult = $_.Exception.InnerException.HResult
+  }
+  [Console]::Error.WriteLine(('MIKI_ACL_DIAGNOSTIC|{0}|{1}|{2}|{3}|{4}|{5}|{6}' -f $mikiAclStage, $type, $hresult, $line, $errorId, $innerType, $innerHresult))
+  exit 1
+}
+`;
+  const result = spawnSync(executable, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', diagnosticScript], {
     encoding: 'utf8', windowsHide: true, timeout: 10_000,
     env: { ...process.env, MIKI_TEST_DESCRIPTOR_PATH: target },
   });
-  if (result.status !== 0 || result.error) throw new Error('Windows test ACL setup failed.');
+  if (result.status !== 0 || result.error) {
+    const diagnostic = result.stderr?.match(/MIKI_ACL_DIAGNOSTIC\|[a-z-]+\|[A-Za-z0-9_.]+\|-?\d+\|\d+\|[A-Za-z0-9_.,:-]+\|[A-Za-z0-9_.]+\|-?\d+/u)?.[0];
+    const spawnCode = /^[A-Z0-9_]+$/u.test(result.error?.code || '') ? result.error.code : 'none';
+    const exit = Number.isInteger(result.status) ? result.status : 'none';
+    throw new Error(`Windows test ACL setup failed. exit=${exit}; spawn=${spawnCode}; ${diagnostic || 'no-safe-exception-metadata'}`);
+  }
   return result.stdout.trim();
 }
 

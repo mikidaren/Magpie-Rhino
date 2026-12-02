@@ -1,12 +1,16 @@
-# Magpie-Rhino 1.0.0
+# Magpie-Rhino 1.0.1
 
 Official Magpie Marketplace bridge to **MikiRhino for Rhino 8.20+ and Rhino 9**. The retained package name is `@magpie-community/agent-rhino9-ai` and Agent ID is `rhino9-ai`.
 
 **MikiRhino（Rhino 8.20+ 与 Rhino 9）的官方 Magpie 插件市场桥接包。** 市场包名 `@magpie-community/agent-rhino9-ai` 与 Agent ID `rhino9-ai` 保持不变。
 
-Version 1.0.0 contains only a Magpie Agent descriptor, a secure native MCP client and a Stdio proxy. The old Rhino plugin, RhinoAI adapter, Agent loop, OpenBIM copy and offline IFC runtime have been removed. Requires **Node.js >=20**; zero third-party runtime dependencies and zero install lifecycle hooks. MIT licensed.
+Version 1.0.1 contains only a Magpie Agent descriptor, a secure native MCP client and a Stdio proxy. The old Rhino plugin, RhinoAI adapter, Agent loop, OpenBIM copy and offline IFC runtime have been removed. Requires **Node.js >=20**; zero third-party runtime dependencies and zero install lifecycle hooks. MIT licensed.
 
-1.0.0 仅包含 Magpie Agent 描述、MCP 客户端与 Stdio 代理；原有 Rhino 插件、RhinoAI 适配、Agent 循环、OpenBIM 副本与离线 IFC 运行时已移除。需要 **Node.js 20 或更高版本**，无第三方运行时依赖，无安装生命周期钩子，采用 MIT 许可证。
+1.0.1 仅包含 Magpie Agent 描述、MCP 客户端与 Stdio 代理；原有 Rhino 插件、RhinoAI 适配、Agent 循环、OpenBIM 副本与离线 IFC 运行时已移除。需要 **Node.js 20 或更高版本**，无第三方运行时依赖，无安装生命周期钩子，采用 MIT 许可证。
+
+Version 1.0.1 removes the package root export and leaves `main` unset to prevent Magpie 0.1.5031's `magpie plugin list` from loading the Agent as an OpenCode host plugin and calling `connect()` without a selection. Agent discovery uses `magpie.agent`; the `/bridge` library export and `miki-rhino-mcp` command remain available.
+
+1.0.1 移除包根导出并保持无 `main` 入口，避免 Magpie 0.1.5031 在 `magpie plugin list` 时把 Agent 当作 OpenCode 宿主插件，无参调用 `connect()`。Agent 继续通过 `magpie.agent` 注册，保留 `/bridge` 库导出与 `miki-rhino-mcp` 命令。
 
 ## Two-step installation / 两步安装
 

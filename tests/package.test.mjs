@@ -49,10 +49,10 @@ test('cleanup: removed implementation directories and legacy assets stay absent'
   assert.match(fs.readFileSync(path.join(repository, 'LICENSE'), 'utf8'), /MIT License/);
 });
 
-test('manifest: marketplace identity, exports and exact publishing allowlist are stable', () => {
+test('manifest: marketplace identity and exact publishing allowlist are stable', () => {
   const value = manifest();
   assert.equal(value.name, '@magpie-community/agent-rhino9-ai');
-  assert.equal(value.version, '1.0.0');
+  assert.equal(value.version, '1.0.1');
   assert.equal(value.type, 'module');
   assert.equal(value.license, 'MIT');
   assert.deepEqual(value.keywords, ['magpie-plugin', 'magpie-agent', 'miki-rhino', 'rhino', 'rhino8', 'rhino9', 'mcp', 'architecture']);
@@ -62,12 +62,18 @@ test('manifest: marketplace identity, exports and exact publishing allowlist are
     directory: 'Magpie-Rhino',
   });
   assert.deepEqual(value.magpie, { agent: './rhino9-ai.agent.js' });
-  assert.deepEqual(value.exports, { '.': './rhino9-ai.agent.js', './bridge': './miki-bridge.mjs' });
   assert.deepEqual(value.bin, { 'miki-rhino-mcp': './mcp-stdio-proxy.mjs' });
   assert.deepEqual(value.engines, { node: '>=20.0.0' });
   assert.deepEqual(value.files, declaredFiles);
   assert.equal(agent.id, 'rhino9-ai');
   assert.equal(agent.name, 'Magpie-Rhino');
+});
+
+test('manifest: the Agent is not exposed as an OpenCode host-plugin entry point', () => {
+  const value = manifest();
+  assert.equal(value.main, undefined);
+  assert.equal(value.exports?.['.'], undefined);
+  assert.deepEqual(value.exports, { './bridge': './miki-bridge.mjs' });
 });
 
 test('manifest: runtime stays dependency-free and has no installation hooks', () => {
@@ -136,7 +142,7 @@ test('package: npm pack ./Magpie-Rhino --dry-run contains only the thin bridge',
   assert.equal(reports.length, 1);
   const report = reports[0];
   assert.equal(report.name, '@magpie-community/agent-rhino9-ai');
-  assert.equal(report.version, '1.0.0');
+  assert.equal(report.version, '1.0.1');
   const expectedFiles = [...declaredFiles, 'package.json', 'LICENSE'];
   const packageLicense = path.join(packageDirectory, 'LICENSE');
   assert.equal(fs.readFileSync(packageLicense, 'utf8'), fs.readFileSync(path.join(repository, 'LICENSE'), 'utf8'),

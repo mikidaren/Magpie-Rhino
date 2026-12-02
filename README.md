@@ -1,12 +1,16 @@
-# Magpie-Rhino 1.0.0
+# Magpie-Rhino 1.0.1
 
 **Magpie-Rhino is the official Magpie Marketplace bridge to [MikiRhino](https://github.com/mikidaren/MikiRhino), supporting Rhino 8.20+ and Rhino 9.**
 
-The package connects Magpie models and custom route groups to MikiRhino and exposes MikiRhino's native MCP tools to standard MCP clients. MikiRhino owns geometry, document binding, approvals and Undo transactions. Version 1.0.0 replaces the former bundled Rhino plugin, RhinoAI integration, Agent loop, OpenBIM copy and IFC runtime with a small, dependency-free Node.js adapter.
+The package connects Magpie models and custom route groups to MikiRhino and exposes MikiRhino's native MCP tools to standard MCP clients. MikiRhino owns geometry, document binding, approvals and Undo transactions. Version 1.0.0 replaced the former bundled Rhino plugin, RhinoAI integration, Agent loop, OpenBIM copy and IFC runtime with a small, dependency-free Node.js adapter.
 
 **Magpie-Rhino 是 [MikiRhino](https://github.com/mikidaren/MikiRhino) 的官方 Magpie 插件市场桥接包，支持 Rhino 8.20+ 与 Rhino 9。**
 
 本包将 Magpie 模型和自定义路由组连接到 MikiRhino，并向标准 MCP 客户端提供 MikiRhino 的原生工具。几何操作、文档绑定、审批和撤销事务均由 MikiRhino 负责。1.0.0 已移除原有 Rhino 插件、RhinoAI 适配、内置 Agent 循环、OpenBIM 副本与 IFC 运行时。
+
+Version 1.0.1 removes the package root export and leaves `main` unset to prevent Magpie 0.1.5031's `magpie plugin list` from loading the Agent as an OpenCode host plugin and calling `connect()` without a selection. Agent discovery uses `magpie.agent`; the `/bridge` library export and `miki-rhino-mcp` command remain available.
+
+1.0.1 移除包根导出并保持无 `main` 入口，避免 Magpie 0.1.5031 在 `magpie plugin list` 时把 Agent 当作 OpenCode 宿主插件，无参调用 `connect()`。Agent 继续通过 `magpie.agent` 注册，保留 `/bridge` 库导出与 `miki-rhino-mcp` 命令。
 
 ## Install / 安装
 

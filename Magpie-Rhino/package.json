@@ -1,6 +1,6 @@
 {
   "name": "@magpie-community/agent-rhino9-ai",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official Magpie Marketplace bridge to MikiRhino for Rhino 8.20+ and Rhino 9",
   "type": "module",
   "license": "MIT",
@@ -23,7 +23,6 @@
     "agent": "./rhino9-ai.agent.js"
   },
   "exports": {
-    ".": "./rhino9-ai.agent.js",
     "./bridge": "./miki-bridge.mjs"
   },
   "bin": {

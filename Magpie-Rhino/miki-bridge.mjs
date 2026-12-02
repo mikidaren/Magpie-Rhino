@@ -401,7 +401,7 @@ export class MikiRhinoBridgeClient {
     try {
       const response = await this.#request(state, {
         jsonrpc: '2.0', id, method: 'initialize',
-        params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'magpie-rhino', version: '1.0.0' } },
+        params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'magpie-rhino', version: '1.0.1' } },
       });
       if (!sessionHeader(response.sessionId)) throw this.#error('INVALID_SESSION');
       state.sessionId = response.sessionId;

@@ -1,4 +1,4 @@
-# Magpie-Rhino 1.0.1
+# Magpie-Rhino 1.0.2
 
 **Magpie-Rhino is the official Magpie Marketplace bridge to [MikiRhino](https://github.com/mikidaren/MikiRhino), supporting Rhino 8.20+ and Rhino 9.**
 
@@ -8,9 +8,9 @@ The package connects Magpie models and custom route groups to MikiRhino and expo
 
 本包将 Magpie 模型和自定义路由组连接到 MikiRhino，并向标准 MCP 客户端提供 MikiRhino 的原生工具。几何操作、文档绑定、审批和撤销事务均由 MikiRhino 负责。1.0.0 已移除原有 Rhino 插件、RhinoAI 适配、内置 Agent 循环、OpenBIM 副本与 IFC 运行时。
 
-Version 1.0.1 removes the package root export and leaves `main` unset to prevent Magpie 0.1.5031's `magpie plugin list` from loading the Agent as an OpenCode host plugin and calling `connect()` without a selection. Agent discovery uses `magpie.agent`; the `/bridge` library export and `miki-rhino-mcp` command remain available.
+Version 1.0.2 uses a pure Magpie Agent manifest. `magpie.agent` is the only plugin entry; `main`, `exports` and `bin` are omitted to avoid manifest classification errors when loading with `magpie plugin add ./Magpie-Rhino`.
 
-1.0.1 移除包根导出并保持无 `main` 入口，避免 Magpie 0.1.5031 在 `magpie plugin list` 时把 Agent 当作 OpenCode 宿主插件，无参调用 `connect()`。Agent 继续通过 `magpie.agent` 注册，保留 `/bridge` 库导出与 `miki-rhino-mcp` 命令。
+1.0.2 使用纯 Magpie Agent 清单，仅通过 `magpie.agent` 注册，不含 `main`、`exports` 或 `bin` 字段，避免执行 `magpie plugin add ./Magpie-Rhino` 加载时出现清单分类错误。
 
 ## Install / 安装
 
@@ -45,9 +45,17 @@ node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor
 node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor --zh --json
 ```
 
-To make the `miki-rhino-mcp` command available on your PATH, install the local package with `npm install --global ./Magpie-Rhino`. Then run `miki-rhino-mcp --doctor` or `miki-rhino-mcp --doctor --zh`. For an MCP client, use either the installed command with no arguments or Node with the absolute path to the proxy:
+To run the MCP Stdio server, launch the proxy directly with Node from the repository root:
 
-如需直接使用 `miki-rhino-mcp` 命令，可执行 `npm install --global ./Magpie-Rhino` 安装本地包。标准 MCP 客户端可启动该命令，或使用 Node 加代理脚本的绝对路径：
+在仓库根目录通过 Node 直接启动代理，即可运行 MCP Stdio 服务端：
+
+```sh
+node ./Magpie-Rhino/mcp-stdio-proxy.mjs
+```
+
+In **Magpie Library → MCP servers**, use `node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs"` as the command. Replace `<path>` with the absolute path to this repository and keep the script path quoted if it contains spaces. For MCP clients with separate command and argument fields:
+
+在 **Magpie Library → MCP servers** 中，将命令设为 `node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs"`。把 `<path>` 替换为仓库的绝对路径；路径含空格时保留引号。命令与参数分开配置的 MCP 客户端可使用：
 
 ```json
 {

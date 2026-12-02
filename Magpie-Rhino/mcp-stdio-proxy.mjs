@@ -9,7 +9,7 @@ const MAX_LINE_BYTES = 1_048_576;
 const MAX_PENDING_REQUESTS = 64;
 const MAX_BUFFERED_OUTPUT_BYTES = 8_388_608;
 const SHUTDOWN_TIMEOUT_MS = 2_500;
-const USAGE = 'Usage: miki-rhino-mcp [--doctor [--zh|--en] [--json]] [--discovery-path PATH]\n';
+const USAGE = 'Usage: node ./Magpie-Rhino/mcp-stdio-proxy.mjs [--doctor [--zh|--en] [--json]] [--discovery-path PATH]\n';
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isId = value => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));

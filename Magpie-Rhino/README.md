@@ -1,16 +1,16 @@
-# Magpie-Rhino 1.0.1
+# Magpie-Rhino 1.0.2
 
 Official Magpie Marketplace bridge to **MikiRhino for Rhino 8.20+ and Rhino 9**. The retained package name is `@magpie-community/agent-rhino9-ai` and Agent ID is `rhino9-ai`.
 
 **MikiRhino（Rhino 8.20+ 与 Rhino 9）的官方 Magpie 插件市场桥接包。** 市场包名 `@magpie-community/agent-rhino9-ai` 与 Agent ID `rhino9-ai` 保持不变。
 
-Version 1.0.1 contains only a Magpie Agent descriptor, a secure native MCP client and a Stdio proxy. The old Rhino plugin, RhinoAI adapter, Agent loop, OpenBIM copy and offline IFC runtime have been removed. Requires **Node.js >=20**; zero third-party runtime dependencies and zero install lifecycle hooks. MIT licensed.
+Version 1.0.2 contains only a Magpie Agent descriptor, a secure native MCP client and a Stdio proxy. The old Rhino plugin, RhinoAI adapter, Agent loop, OpenBIM copy and offline IFC runtime have been removed. Requires **Node.js >=20**; zero third-party runtime dependencies and zero install lifecycle hooks. MIT licensed.
 
-1.0.1 仅包含 Magpie Agent 描述、MCP 客户端与 Stdio 代理；原有 Rhino 插件、RhinoAI 适配、Agent 循环、OpenBIM 副本与离线 IFC 运行时已移除。需要 **Node.js 20 或更高版本**，无第三方运行时依赖，无安装生命周期钩子，采用 MIT 许可证。
+1.0.2 仅包含 Magpie Agent 描述、MCP 客户端与 Stdio 代理；原有 Rhino 插件、RhinoAI 适配、Agent 循环、OpenBIM 副本与离线 IFC 运行时已移除。需要 **Node.js 20 或更高版本**，无第三方运行时依赖，无安装生命周期钩子，采用 MIT 许可证。
 
-Version 1.0.1 removes the package root export and leaves `main` unset to prevent Magpie 0.1.5031's `magpie plugin list` from loading the Agent as an OpenCode host plugin and calling `connect()` without a selection. Agent discovery uses `magpie.agent`; the `/bridge` library export and `miki-rhino-mcp` command remain available.
+Version 1.0.2 uses a pure Magpie Agent manifest. `magpie.agent` is the only plugin entry; `main`, `exports` and `bin` are omitted to avoid manifest classification errors when loading with `magpie plugin add ./Magpie-Rhino`.
 
-1.0.1 移除包根导出并保持无 `main` 入口，避免 Magpie 0.1.5031 在 `magpie plugin list` 时把 Agent 当作 OpenCode 宿主插件，无参调用 `connect()`。Agent 继续通过 `magpie.agent` 注册，保留 `/bridge` 库导出与 `miki-rhino-mcp` 命令。
+1.0.2 使用纯 Magpie Agent 清单，仅通过 `magpie.agent` 注册，不含 `main`、`exports` 或 `bin` 字段，避免执行 `magpie plugin add ./Magpie-Rhino` 加载时出现清单分类错误。
 
 ## Two-step installation / 两步安装
 
@@ -36,17 +36,22 @@ Magpie 将连接写入 `~/.config/miki-rhino/magpie-connection.json`，并按 Ag
 
 ## CLI and doctor / 命令行与自检
 
-After installing this package with npm, the executable is `miki-rhino-mcp`. From a checkout, run the script through Node:
+Run the MCP Stdio proxy and connection diagnostics directly through Node from the repository root:
 
-通过 npm 安装本包后可使用 `miki-rhino-mcp`；在源码目录中也可直接运行：
+在仓库根目录通过 Node 直接运行 MCP Stdio 代理与连接自检：
 
 ```sh
+node ./Magpie-Rhino/mcp-stdio-proxy.mjs
 node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor
 node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor --en --json
 node ./Magpie-Rhino/mcp-stdio-proxy.mjs --doctor --zh
 ```
 
-With no arguments the executable is an MCP Stdio server using newline-delimited JSON-RPC. It forwards initialization, tool schemas, calls and cancellation to the local MikiRhino MCP bridge. Standard output carries protocol messages only. EOF, SIGINT and SIGTERM close the HTTP session.
+In **Magpie Library → MCP servers**, use `node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs"` as the command. Replace `<path>` with the absolute path to this repository and keep the script path quoted if it contains spaces. Clients with separate fields should set the command to `node` and pass the absolute script path as a single argument.
+
+在 **Magpie Library → MCP servers** 中，将命令设为 `node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs"`。把 `<path>` 替换为仓库的绝对路径；路径含空格时保留引号。命令与参数分开配置的客户端应将命令设为 `node`，并将脚本绝对路径作为一个参数传入。
+
+With no arguments the script is an MCP Stdio server using newline-delimited JSON-RPC. It forwards initialization, tool schemas, calls and cancellation to the local MikiRhino MCP bridge. Standard output carries protocol messages only. EOF, SIGINT and SIGTERM close the HTTP session.
 
 `--doctor [--en|--zh] [--json]` performs one read-only diagnostic: secure discovery, initialize, initialized notification, all tool-list pages, then DELETE. It reports Rhino version, active document and total tool count. Exit status is zero for a successful diagnosis and nonzero for a failed diagnosis or invalid invocation.
 
@@ -58,8 +63,12 @@ The explicit advanced option `--discovery-path /absolute/local/path/mcp-bridge.j
 
 ## Library API / 库接口
 
+For a `.mjs` file in the repository root, import the client by its local file path:
+
+在仓库根目录的 `.mjs` 文件中，通过本地文件路径导入客户端：
+
 ```js
-import { MikiRhinoBridgeClient } from '@magpie-community/agent-rhino9-ai/bridge';
+import { MikiRhinoBridgeClient } from './Magpie-Rhino/miki-bridge.mjs';
 
 const client = new MikiRhinoBridgeClient({ timeoutMs: 10_000, locale: 'en' });
 try {

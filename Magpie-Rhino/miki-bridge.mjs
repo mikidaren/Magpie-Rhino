@@ -401,7 +401,7 @@ export class MikiRhinoBridgeClient {
     try {
       const response = await this.#request(state, {
         jsonrpc: '2.0', id, method: 'initialize',
-        params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'magpie-rhino', version: '1.0.1' } },
+        params: { protocolVersion: PROTOCOL, capabilities: {}, clientInfo: { name: 'magpie-rhino', version: '1.0.2' } },
       });
       if (!sessionHeader(response.sessionId)) throw this.#error('INVALID_SESSION');
       state.sessionId = response.sessionId;
@@ -677,7 +677,7 @@ export async function diagnoseBridgeStatus(options = {}) {
           en: `MikiRhino is ready. Rhino ${status.rhinoVersion}; document: ${status.activeDocumentName || 'Untitled'}; ${toolCount} tools available.`,
           'zh-CN': `MikiRhino 已就绪。Rhino ${status.rhinoVersion}；当前文档：${status.activeDocumentName || '未命名'}；可用工具：${toolCount} 个。`,
         };
-        const actions = { en: 'Connect your MCP client to miki-rhino-mcp.', 'zh-CN': '将 MCP 客户端连接到 miki-rhino-mcp。' };
+        const actions = { en: 'Configure your MCP client to run node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs".', 'zh-CN': '将 MCP 客户端启动命令配置为 node "<path>/Magpie-Rhino/mcp-stdio-proxy.mjs"。' };
         return client.redact({ ok: true, code: 'OK', locale, message: messages[locale], action: actions[locale], messages, actions, status, toolCount });
       }
       if (cursors.has(result.nextCursor)) throw errorFor(options, 'INVALID_RESPONSE');

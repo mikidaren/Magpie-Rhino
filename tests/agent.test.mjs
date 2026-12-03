@@ -10,14 +10,56 @@ const selection = () => ({
 test("keeps the Marketplace identity and uses the MikiRhino configuration", () => {
   assert.deepEqual(agent, {
     id: "rhino9-ai", name: "Magpie-Rhino",
+    icon: agent.icon,
     dir: "~/.config/miki-rhino",
     config: "~/.config/miki-rhino/magpie-connection.json",
     format: "json", model: "model", ua: [], notice: agent.notice,
   });
+  assert.ok(agent.icon.startsWith("data:image/svg+xml;base64,"));
+  const decodedIcon = Buffer.from(agent.icon.slice("data:image/svg+xml;base64,".length), "base64").toString("utf8");
+  assert.match(decodedIcon, /^<svg[\s>].*<\/svg>$/s);
   for (const text of ["MikiRhino", "8.20+", "Rhino 9", "PackageManager", "miki-rhino", "https://github.com/mikidaren/MikiRhino/releases", "RhinoAI", "_MCPStart"]) {
     assert.ok(agent.notice.includes(text));
   }
   assert.match(agent.notice, /[\u4e00-\u9fff]/u);
+});
+
+test("connects cleanly inside a moejs-like sandbox without global URL or explicit model", () => {
+  const originalUrl = globalThis.URL;
+  globalThis.URL = undefined;
+  try {
+    assert.deepEqual(connect({
+      gateway: { url: "http://127.0.0.1:3425", v1: "http://127.0.0.1:3425/v1", key: "test-key" },
+    }), {
+      baseUrl: "http://127.0.0.1:3425/v1",
+      gatewayUrl: "http://127.0.0.1:3425",
+      apiKey: "test-key",
+    });
+
+    assert.deepEqual(connect({
+      gateway: { url: "HTTPS://GATEWAY.EXAMPLE:443/root///", v1: "HTTPS://API.EXAMPLE:443/custom/openai/v1///", key: "test-key" },
+      model: null,
+    }), {
+      baseUrl: "https://api.example/custom/openai/v1",
+      gatewayUrl: "https://gateway.example/root",
+      apiKey: "test-key",
+    });
+
+    assert.deepEqual(connect({
+      gateway: { v1: "http://[::1]:3425/v1/", key: "test-key" },
+      model: { id: "auto/deepseek-v4.1-flash" },
+    }), {
+      baseUrl: "http://[::1]:3425/v1",
+      gatewayUrl: "http://[::1]:3425",
+      apiKey: "test-key",
+    });
+
+    assert.throws(() => connect({
+      gateway: { url: "http://user:secret@127.0.0.1:3425", key: "do-not-leak" },
+    }), error => !error.message.includes("secret") && !error.message.includes("do-not-leak") && /URL/.test(error.message));
+  } finally {
+    globalThis.URL = originalUrl;
+  }
 });
 
 test("normalizes a root gateway and retains its API key", () => {

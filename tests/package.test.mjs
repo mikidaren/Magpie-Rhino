@@ -52,7 +52,7 @@ test('cleanup: removed implementation directories and legacy assets stay absent'
 test('manifest: marketplace identity and exact publishing allowlist are stable', () => {
   const value = manifest();
   assert.equal(value.name, '@magpie-community/agent-rhino9-ai');
-  assert.equal(value.version, '1.0.2');
+  assert.equal(value.version, '1.0.3');
   assert.equal(value.type, 'module');
   assert.equal(value.license, 'MIT');
   assert.deepEqual(value.keywords, ['magpie-plugin', 'magpie-agent', 'miki-rhino', 'rhino', 'rhino8', 'rhino9', 'mcp', 'architecture']);
@@ -141,7 +141,7 @@ test('package: npm pack ./Magpie-Rhino --dry-run contains only the thin bridge',
   assert.equal(reports.length, 1);
   const report = reports[0];
   assert.equal(report.name, '@magpie-community/agent-rhino9-ai');
-  assert.equal(report.version, '1.0.2');
+  assert.equal(report.version, '1.0.3');
   const expectedFiles = [...declaredFiles, 'package.json', 'LICENSE'];
   const packageLicense = path.join(packageDirectory, 'LICENSE');
   assert.equal(fs.readFileSync(packageLicense, 'utf8'), fs.readFileSync(path.join(repository, 'LICENSE'), 'utf8'),

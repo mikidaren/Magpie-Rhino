@@ -51,7 +51,7 @@ test('full lifecycle sends required headers, singleflight initialization and exa
   assert.ok(!JSON.stringify(client.status).includes(fixture.descriptor.token));
   await client.close(); await client.close();
   assert.deepEqual(requests.map((r) => r.body?.method || r.method), ['initialize', 'notifications/initialized', 'tools/list', 'tools/call', 'DELETE']);
-  assert.deepEqual(requests[0].body.params.clientInfo, { name: 'magpie-rhino', version: '1.0.2' });
+  assert.deepEqual(requests[0].body.params.clientInfo, { name: 'magpie-rhino', version: '1.0.3' });
   assert.equal(requests[0].headers['mcp-session-id'], undefined);
   assert.deepEqual(requests[3].body.params, { name: 'set_document', arguments: { label: 'model/group/x', amount: 1 } });
   for (const [index, entry] of requests.entries()) {
